@@ -398,16 +398,16 @@ if (!function_exists('tasa_segun_plazo')) {
     function tasa_segun_plazo($quincenas)
     {
         $tasas = [
-            1  => 0.1800,   // 18.00%
-            2  => 0.2000,   // 20.00%
-            3  => 0.2200,   // 22.00%
-            4  => 0.2400,   // 24.00%
-            5  => 0.2600,   // 26.00%
-            6  => 0.2800,   // 28.00%
-            7  => 0.3000,   // 30.00%
-            8  => 0.3200,   // 32.00%
-            9  => 0.3400,   // 34.00%
-            10 => 0.3500,   // 35.00% (tope de la tabla)
+            1  => 0.3000,   // 25.00%
+            2  => 0.2500,   // 20.00%
+            3  => 0.2800,   // 22.00%
+            4  => 0.2900,   // 24.00%
+            5  => 0.3100,   // 26.00%
+            6  => 0.3400,   // 28.00%
+            7  => 0.3800,   // 30.00%
+            8  => 0.3500,   // 32.00%
+            9  => 0.3900,   // 34.00%
+            10 => 0.4100,   // 35.00% (tope de la tabla)
         ];
 
         $quincenas = (int) $quincenas;
@@ -1107,18 +1107,18 @@ if (!function_exists('getPlazosDisponibles')) {
     {
         // Si no se pasa monto, devolver todos los plazos disponibles
         if ($monto === null) {
-            return [1, 2, 3, 4, 5, 6, 7, 8];
+            return [1, 2, 3, 4, 5, 6, 7, 8, 9 , 10];
 
         }
 
         // Si el monto es menor o igual a 400, permitir 1 y 2 quincenas
-       if ($monto <= 199) {
+       if ($monto <= 200) {
     return [1, 2, 3, 4, 5, 6];   // 1 quincena solo para montos ≤ $199
 }
 if ($monto <= 399) {
     return [2, 3, 4, 5, 6];      // $200–$399: sin 1 quincena
 }
-return [2, 3, 4, 5, 6, 7, 8];
+return [2, 3, 4, 5, 6, 7, 8 ,9 , 10];
     }
 }
 
@@ -1137,7 +1137,7 @@ if (!function_exists('generarMontosSugeridos')) {
         $limite_disponible = (int) $limite_disponible;
 
         // Si el límite es menor a 100, retornar solo el límite
-        if ($limite_disponible < 199) {
+        if ($limite_disponible < 200) {
             $plazos = getPlazosDisponibles($limite_disponible);
             return [
                 [

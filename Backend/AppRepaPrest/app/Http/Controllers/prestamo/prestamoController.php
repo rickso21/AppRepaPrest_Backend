@@ -308,16 +308,16 @@ if ($request->monto_solicitado <= 399 && $numero_pagos > 6) {
 }
 
 
-if (! in_array($numero_pagos, [1, 2, 3, 4, 5, 6, 7, 8])) {
+if (! in_array($numero_pagos, [1, 2, 3, 4, 5, 6, 7, 8, 9 ,10])) {
     return response()->json([
         'res'                => false,
         'msg'                => 'El número de pagos debe ser entre 1 y 8 quincenas',
-        'valores_permitidos' => [1, 2, 3, 4, 5, 6, 7, 8],
+        'valores_permitidos' => [1, 2, 3, 4, 5, 6, 7, 8 , 9 , 10],
     ], 400);
 }
 
             // Valida que el monto no sea mayor a 199 si el número de pagos es 1
-if ($numero_pagos == 1 && $request->monto_solicitado > 199) {
+if ($numero_pagos == 1 && $request->monto_solicitado > 200) {
     return response()->json([
         'res' => false,
         'msg' => 'El número de pagos debe ser de 2 a 8 quincenas para montos mayores a 200',
