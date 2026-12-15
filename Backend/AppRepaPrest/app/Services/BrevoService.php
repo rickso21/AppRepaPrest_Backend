@@ -384,69 +384,74 @@ HTML;
      * Enviar correo de aprobación al usuario con el PDF adjunto
      */
     public function sendLoanApprovalEmail($prestamo, $usuario, $rutaPdf)
-    {
-        try {
-            // Validar que el usuario tenga email
-            if (empty($usuario->email)) {
-                \Log::warning('El usuario no tiene correo electrónico registrado', [
-                    'usuario_id' => $usuario->id,
-                    'folio' => $prestamo->folio
-                ]);
-                return false;
-            }
-
-            // Construir el HTML del correo para el usuario
-            $htmlContent = $this->buildLoanApprovalHtml($prestamo, $usuario);
-
-            // Preparar el archivo adjunto (PDF)
-            $pdfBinary = file_get_contents($rutaPdf);
-            $pdfName = "Contrato_Prestamo_{$prestamo->folio}.pdf";
-
-            $sendSmtpEmail = new SendSmtpEmail([
-                'sender' => [
-                    'email' => $this->senderEmail,
-                    'name' => $this->senderName
-                ],
-                'to' => [
-                    [
-                        'email' => $usuario->email,
-                        'name' => $usuario->nombre ?? 'Cliente'
-                    ]
-                ],
-                'subject' => "¡Tu préstamo ha sido aprobado! - Folio: {$prestamo->folio}",
-                'htmlContent' => $htmlContent,
-                'attachment' => [
-                    [
-                        'name' => $pdfName,
-                        'content' => base64_encode($pdfBinary)
-                    ]
-                ],
-                'headers' => [
-                    'X-Mailin-custom' => 'loan_approval',
-                    'X-Mailin-msgid' => uniqid()
-                ]
-            ]);
-
-            $response = $this->apiInstance->sendTransacEmail($sendSmtpEmail);
-
-            \Log::info('Correo de aprobación enviado exitosamente al usuario', [
-                'folio' => $prestamo->folio,
+{
+    try {
+        if (empty($usuario->email)) {
+            \Log::warning('El usuario no tiene correo electrónico registrado', [
                 'usuario_id' => $usuario->id,
-                'message_id' => $response->getMessageId()
+                'folio' => $prestamo->folio
             ]);
-
-            return $response;
-
-        } catch (\Exception $e) {
-            \Log::error('Error al enviar correo de aprobación al usuario', [
-                'folio' => $prestamo->folio ?? null,
-                'usuario_id' => $usuario->id ?? null,
-                'error' => $e->getMessage()
-            ]);
-            // No lanzamos la excepción para no interrumpir el flujo principal
             return false;
         }
+
+        $htmlContent = $this->buildLoanApprovalHtml($prestamo, $usuario);
+
+        $pdfBinary = file_get_contents($rutaPdf);
+        $pdfName = "Contrato_Prestamo_{$prestamo->folio}.pdf";
+
+        // Logo inline (CID)
+        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoBinary = file_get_contents($logoPath);
+
+        $sendSmtpEmail = new SendSmtpEmail([
+            'sender' => [
+                'email' => $this->senderEmail,
+                'name'  => $this->senderName
+            ],
+            'to' => [
+                [
+                    'email' => $usuario->email,
+                    'name'  => $usuario->nombre ?? 'Cliente'
+                ]
+            ],
+            'subject'     => "¡Tu préstamo ha sido aprobado! - Folio: {$prestamo->folio}",
+            'htmlContent' => $htmlContent,
+            'attachment'  => [
+                [
+                    'name'    => $pdfName,
+                    'content' => base64_encode($pdfBinary)
+                ],
+                [
+                    'name'      => 'Delivery.jpg',
+                    'content'   => base64_encode($logoBinary),
+                    'contentId' => 'logo-empresa',
+                ]
+            ],
+            'headers' => [
+                'X-Mailin-custom' => 'loan_approval',
+                'X-Mailin-msgid'  => uniqid()
+            ]
+        ]);
+
+        $response = $this->apiInstance->sendTransacEmail($sendSmtpEmail);
+
+        \Log::info('Correo de aprobación enviado exitosamente al usuario', [
+            'folio' => $prestamo->folio,
+            'usuario_id' => $usuario->id,
+            'message_id' => $response->getMessageId()
+        ]);
+
+        return $response;
+
+    } catch (\Exception $e) {
+        \Log::error('Error al enviar correo de aprobación al usuario', [
+            'folio' => $prestamo->folio ?? null,
+            'usuario_id' => $usuario->id ?? null,
+            'error' => $e->getMessage()
+        ]);
+        return false;
     }
+}
 
     /**
      * Construir el HTML del correo de aprobación para el usuario
@@ -491,7 +496,8 @@ HTML;
 
                 <!-- HEADER -->
                 <div style="text-align: center; border-bottom: 3px solid #28a745; padding-bottom: 20px; margin-bottom: 25px;">
-                    <img src="https://api.deliverysobreruedas.com/assets/Delivery.jpg" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
+                        <img src="cid:logo-empresa" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
+
                     <h1 style="color: #28a745; margin: 0; font-size: 24px;">✅ ¡Préstamo Aprobado!</h1>
                     <p style="color: #666; margin-top: 8px; font-size: 14px;">Folio: <strong>{$folio}</strong></p>
                 </div>
@@ -578,77 +584,106 @@ HTML;
      * Enviar correo de liquidación al usuario con el PDF adjunto
      */
     public function sendLoanLiquidatedEmail($prestamo, $usuario, $rutaPdf)
-    {
-        try {
-            if (empty($usuario->email)) {
-                \Log::warning('El usuario no tiene correo electrónico registrado', ['usuario_id' => $usuario->id, 'folio' => $prestamo->folio]);
-                return false;
-            }
-
-            $htmlContent = $this->buildLoanLiquidatedHtml($prestamo, $usuario);
-
-            $pdfBinary = file_get_contents($rutaPdf);
-            $pdfName = "Finiquito_Prestamo_{$prestamo->folio}.pdf";
-
-            $sendSmtpEmail = new SendSmtpEmail([
-                'sender' => ['email' => $this->senderEmail, 'name' => $this->senderName],
-                'to' => [['email' => $usuario->email, 'name' => $usuario->nombre ?? 'Cliente']],
-                'subject' => "¡Préstamo liquidado! - Folio: {$prestamo->folio}",
-                'htmlContent' => $htmlContent,
-                'attachment' => [['name' => $pdfName, 'content' => base64_encode($pdfBinary)]]
-            ]);
-
-            $response = $this->apiInstance->sendTransacEmail($sendSmtpEmail);
-
-            \Log::info('Correo de liquidación enviado al usuario', [
-                'folio' => $prestamo->folio, 'usuario_id' => $usuario->id
-            ]);
-
-            return $response;
-
-        } catch (\Exception $e) {
-            \Log::error('Error al enviar correo de liquidación', ['folio' => $prestamo->folio, 'error' => $e->getMessage()]);
+{
+    try {
+        if (empty($usuario->email)) {
+            \Log::warning('El usuario no tiene correo electrónico registrado', ['usuario_id' => $usuario->id, 'folio' => $prestamo->folio]);
             return false;
         }
+
+        $htmlContent = $this->buildLoanLiquidatedHtml($prestamo, $usuario);
+
+        $pdfBinary = file_get_contents($rutaPdf);
+        $pdfName = "Finiquito_Prestamo_{$prestamo->folio}.pdf";
+
+        // Logo inline (CID)
+        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoBinary = file_get_contents($logoPath);
+
+        $sendSmtpEmail = new SendSmtpEmail([
+            'sender' => ['email' => $this->senderEmail, 'name' => $this->senderName],
+            'to' => [['email' => $usuario->email, 'name' => $usuario->nombre ?? 'Cliente']],
+            'subject' => "¡Préstamo liquidado! - Folio: {$prestamo->folio}",
+            'htmlContent' => $htmlContent,
+            'attachment' => [
+                [
+                    'name'    => $pdfName,
+                    'content' => base64_encode($pdfBinary)
+                ],
+                [
+                    'name'      => 'Delivery.jpg',
+                    'content'   => base64_encode($logoBinary),
+                    'contentId' => 'logo-empresa',
+                ]
+            ]
+        ]);
+
+        $response = $this->apiInstance->sendTransacEmail($sendSmtpEmail);
+
+        \Log::info('Correo de liquidación enviado al usuario', [
+            'folio' => $prestamo->folio, 'usuario_id' => $usuario->id
+        ]);
+
+        return $response;
+
+    } catch (\Exception $e) {
+        \Log::error('Error al enviar correo de liquidación', ['folio' => $prestamo->folio, 'error' => $e->getMessage()]);
+        return false;
     }
+}
 
     /**
      * Enviar correo de rechazo al usuario con el PDF adjunto
      */
     public function sendLoanRejectedEmail($prestamo, $usuario, $rutaPdf)
-    {
-        try {
-            if (empty($usuario->email)) {
-                \Log::warning('El usuario no tiene correo electrónico registrado', ['usuario_id' => $usuario->id, 'folio' => $prestamo->folio]);
-                return false;
-            }
-
-            $htmlContent = $this->buildLoanRejectedHtml($prestamo, $usuario);
-
-            $pdfBinary = file_get_contents($rutaPdf);
-            $pdfName = "Rechazo_Prestamo_{$prestamo->folio}.pdf";
-
-            $sendSmtpEmail = new SendSmtpEmail([
-                'sender' => ['email' => $this->senderEmail, 'name' => $this->senderName],
-                'to' => [['email' => $usuario->email, 'name' => $usuario->nombre ?? 'Cliente']],
-                'subject' => "Actualización de tu solicitud - Folio: {$prestamo->folio}",
-                'htmlContent' => $htmlContent,
-                'attachment' => [['name' => $pdfName, 'content' => base64_encode($pdfBinary)]]
-            ]);
-
-            $response = $this->apiInstance->sendTransacEmail($sendSmtpEmail);
-
-            \Log::info('Correo de rechazo enviado al usuario', [
-                'folio' => $prestamo->folio, 'usuario_id' => $usuario->id
-            ]);
-
-            return $response;
-
-        } catch (\Exception $e) {
-            \Log::error('Error al enviar correo de rechazo', ['folio' => $prestamo->folio, 'error' => $e->getMessage()]);
+{
+    try {
+        if (empty($usuario->email)) {
+            \Log::warning('El usuario no tiene correo electrónico registrado', ['usuario_id' => $usuario->id, 'folio' => $prestamo->folio]);
             return false;
         }
+
+        $htmlContent = $this->buildLoanRejectedHtml($prestamo, $usuario);
+
+        $pdfBinary = file_get_contents($rutaPdf);
+        $pdfName = "Rechazo_Prestamo_{$prestamo->folio}.pdf";
+
+        // Logo inline (CID)
+        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoBinary = file_get_contents($logoPath);
+
+        $sendSmtpEmail = new SendSmtpEmail([
+            'sender' => ['email' => $this->senderEmail, 'name' => $this->senderName],
+            'to' => [['email' => $usuario->email, 'name' => $usuario->nombre ?? 'Cliente']],
+            'subject' => "Actualización de tu solicitud - Folio: {$prestamo->folio}",
+            'htmlContent' => $htmlContent,
+            'attachment' => [
+                [
+                    'name'    => $pdfName,
+                    'content' => base64_encode($pdfBinary)
+                ],
+                [
+                    'name'      => 'Delivery.jpg',
+                    'content'   => base64_encode($logoBinary),
+                    'contentId' => 'logo-empresa',
+                ]
+            ]
+        ]);
+
+        $response = $this->apiInstance->sendTransacEmail($sendSmtpEmail);
+
+        \Log::info('Correo de rechazo enviado al usuario', [
+            'folio' => $prestamo->folio, 'usuario_id' => $usuario->id
+        ]);
+
+        return $response;
+
+    } catch (\Exception $e) {
+        \Log::error('Error al enviar correo de rechazo', ['folio' => $prestamo->folio, 'error' => $e->getMessage()]);
+        return false;
     }
+}
+
 
 
         private function buildLoanLiquidatedHtml($prestamo, $usuario)
@@ -667,7 +702,7 @@ HTML;
         <body style="font-family: 'Segoe UI', Arial; background: #f0f2f5; margin:0; padding:20px;">
             <div style="max-width:600px; margin:0 auto; background:#fff; border-radius:12px; padding:30px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="text-align:center; border-bottom:3px solid #28a745; padding-bottom:20px; margin-bottom:25px;">
-                                        <img src="https://api.deliverysobreruedas.com/assets/Delivery.jpg" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
+                    <img src="cid:logo-empresa" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
 
                     <h1 style="color:#28a745; margin:0;">🎉 Felicidades ¡Préstamo Liquidado!</h1>
                     <p style="color:#666; margin-top:8px;">Folio: <strong>{$folio}</strong></p>
@@ -709,7 +744,7 @@ HTML;
         <body style="font-family: 'Segoe UI', Arial; background: #f0f2f5; margin:0; padding:20px;">
             <div style="max-width:600px; margin:0 auto; background:#fff; border-radius:12px; padding:30px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="text-align:center; border-bottom:3px solid #dc3545; padding-bottom:20px; margin-bottom:25px;">
-                                        <img src="https://api.deliverysobreruedas.com/assets/Delivery.jpg" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
+                    <img src="cid:logo-empresa" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
 
                     <h1 style="color:#dc3545; margin:0;">❌ Solicitud No Aprobada</h1>
                     <p style="color:#666; margin-top:8px;">Folio: <strong>{$folio}</strong></p>
@@ -753,6 +788,10 @@ public function sendPasswordResetEmail($usuario, $nuevaPassword)
 
         $htmlContent = $this->buildPasswordResetHtml($usuario, $nuevaPassword);
 
+        // Logo inline (CID)
+        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoBinary = file_get_contents($logoPath);
+
         $sendSmtpEmail = new SendSmtpEmail([
             'sender' => [
                 'email' => $this->senderEmail,
@@ -766,6 +805,13 @@ public function sendPasswordResetEmail($usuario, $nuevaPassword)
             ],
             'subject' => 'Tu nueva contraseña de acceso',
             'htmlContent' => $htmlContent,
+            'attachment' => [
+                [
+                    'name'      => 'Delivery.jpg',
+                    'content'   => base64_encode($logoBinary),
+                    'contentId' => 'logo-empresa',
+                ]
+            ],
             'headers' => [
                 'X-Mailin-custom' => 'password_reset',
                 'X-Mailin-msgid'  => uniqid(),
@@ -819,6 +865,8 @@ private function buildPasswordResetHtml($usuario, $nuevaPassword)
                 <div style="width: 70px; height: 70px; border-radius: 50%; background: #FF6B35; display: inline-block; line-height: 70px; margin-bottom: 12px; text-align: center;">
                     <span style="color: white; font-size: 32px; line-height: 70px;">🔐</span>
                 </div>
+                <img src="cid:logo-empresa" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
+
                 <h1 style="color: #FF6B35; margin: 0; font-size: 24px;">Nueva contraseña generada</h1>
                 <p style="color: #666; margin-top: 8px; font-size: 14px;">{$fecha}</p>
             </div>
