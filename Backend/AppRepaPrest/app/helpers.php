@@ -1196,8 +1196,8 @@ if (!function_exists('generarMontosSugeridos')) {
         }
 
         // 3. MONTOS INTERMEDIOS (múltiplos de 50)
-        if ($limite_disponible >= 100) {
-            $base = 100;
+        if ($limite_disponible >= 200) {
+            $base = 200;
             $contador = 0;
 
             while ($base <= $limite_disponible && count($montos) < $max_opciones + 5) {
@@ -1224,7 +1224,7 @@ if (!function_exists('generarMontosSugeridos')) {
                 $contador++;
 
                 // Si ya tenemos suficientes opciones, salir
-                if ($contador > 20 && count($montos) >= 6) {
+                if ($contador > 20 && count($montos) >= 10) {
                     break;
                 }
             }
