@@ -1135,7 +1135,7 @@ if (!function_exists('generarMontosSugeridos')) {
         $limite_disponible = (int) $limite_disponible;
 
         // Si el límite es menor a 100, retornar solo el límite
-        if ($limite_disponible < 100) {
+        if ($limite_disponible < 20) {
             $plazos = getPlazosDisponibles($limite_disponible);
             return [
                 [
@@ -1148,7 +1148,7 @@ if (!function_exists('generarMontosSugeridos')) {
         }
 
         // 1. MONTOS BASE (escalones fijos)
-        $escalones = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 5000, 10000];
+        $escalones = [20, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 5000, 10000];
 
         foreach ($escalones as $escalon) {
             if ($escalon <= $limite_disponible) {
