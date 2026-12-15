@@ -178,8 +178,8 @@ class pagoController extends Controller
                     'items' => [
                         [
                             'id'          => 'pago_prestamo_' . $pagoPendiente->id,
-                            'title'       => 'Pago de préstamo - Folio: ' . $prestamo->folio,
-                            'description' => 'Pago quincenal de préstamo #' . $prestamo->folio,
+                            'title'       => 'Pago de producto online - Folio: ' . $prestamo->folio,
+                            'description' => 'Pago quincenal de producto online #' . $prestamo->folio,
                             'quantity'    => 1,
                             'unit_price'  => (float) $request->monto_pago,
                             'currency_id' => 'MXN',
@@ -349,8 +349,8 @@ class pagoController extends Controller
                 'items' => [
                     [
                         'id'          => 'pago_prestamo_' . $pago->id,
-                        'title'       => 'Pago de préstamo - Folio: ' . $prestamo->folio,
-                        'description' => 'Pago quincenal de préstamo #' . $prestamo->folio,
+                        'title'       => 'Pago de producto online - Folio: ' . $prestamo->folio,
+                        'description' => 'Pago quincenal de producto online #' . $prestamo->folio,
                         'quantity'    => 1,
                         'unit_price'  => (float) $request->monto_pago,
                         'currency_id' => 'MXN',
