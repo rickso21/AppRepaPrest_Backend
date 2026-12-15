@@ -400,7 +400,7 @@ HTML;
         $pdfName = "Contrato_Prestamo_{$prestamo->folio}.pdf";
 
         // Logo inline (CID)
-        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoPath = env('BREVO_LOGO_PATH', public_path('../../assets/Delivery.jpg'));
         $logoBinary = file_get_contents($logoPath);
 
         $sendSmtpEmail = new SendSmtpEmail([
@@ -597,7 +597,7 @@ HTML;
         $pdfName = "Finiquito_Prestamo_{$prestamo->folio}.pdf";
 
         // Logo inline (CID)
-        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoPath = env('BREVO_LOGO_PATH', public_path('../../assets/Delivery.jpg'));
         $logoBinary = file_get_contents($logoPath);
 
         $sendSmtpEmail = new SendSmtpEmail([
@@ -649,7 +649,7 @@ HTML;
         $pdfName = "Rechazo_Prestamo_{$prestamo->folio}.pdf";
 
         // Logo inline (CID)
-        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoPath = env('BREVO_LOGO_PATH', public_path('../../assets/Delivery.jpg'));
         $logoBinary = file_get_contents($logoPath);
 
         $sendSmtpEmail = new SendSmtpEmail([
@@ -789,7 +789,7 @@ public function sendPasswordResetEmail($usuario, $nuevaPassword)
         $htmlContent = $this->buildPasswordResetHtml($usuario, $nuevaPassword);
 
         // Logo inline (CID)
-        $logoPath = env('BREVO_LOGO_PATH', public_path('assets/Delivery.jpg'));
+        $logoPath = env('BREVO_LOGO_PATH', public_path('../../assets/Delivery.jpg'));
         $logoBinary = file_get_contents($logoPath);
 
         $sendSmtpEmail = new SendSmtpEmail([
