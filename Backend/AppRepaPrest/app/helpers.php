@@ -13,9 +13,10 @@ if (!function_exists('user_status_activo'))   { function user_status_activo()   
 if (!function_exists('user_status_inactivo')) { function user_status_inactivo() { return 2; } }
 
 if (!function_exists('user_token_expiration_minutes')) {
-    function user_token_expiration_minutes() { return 60 * 24 * 7; }
+    function user_token_expiration_minutes() {
+        return (int) (config('sanctum.expiration') ?? 60 * 24);
+    }
 }
-
 // RESPUESTAS
 
 if (!function_exists('user_error_response')) {
@@ -337,10 +338,33 @@ if (!function_exists('user_buscar_por_email_o_telefono')) {
     }
 }
 
+
 if (!function_exists('user_crear_token')) {
-    /**
-     * Crea un token Sanctum y devuelve el payload completo.
-     */
+    function user_crear_token(\App\Models\User $user): array
+    {
+        // ✅ Fallback seguro: si sanctum.expiration no existe, usa 24h
+        $expirationMinutes = (int) (config('sanctum.expiration') ?? 60 * 24);
+        if ($expirationMinutes <= 0) {
+            $expirationMinutes = 60 * 24;
+        }
+
+        $expiresAt = \Carbon\Carbon::now()->addMinutes($expirationMinutes);
+
+        $token = $user->createToken('Palabra_Secreta', ['*'], $expiresAt);
+
+        return [
+            'token'      => $token->plainTextToken,
+            'created_at' => $token->accessToken->created_at->format('Y-m-d H:i:s'),
+            'expired_at' => $token->accessToken->expires_at?->format('Y-m-d H:i:s'),
+        ];
+    }
+}
+/*
+
+
+
+if (!function_exists('user_crear_token')) {
+     //Crea un token Sanctum y devuelve el payload completo.
     function user_crear_token(\App\Models\User $user): array
     {
         $token = $user->createToken('Palabra_Secreta');
@@ -355,6 +379,7 @@ if (!function_exists('user_crear_token')) {
         ];
     }
 }
+*/
 
 // FUNCIONES DE UTILIDAD GENERAL
 
