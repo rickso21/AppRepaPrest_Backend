@@ -491,6 +491,7 @@ HTML;
 
                 <!-- HEADER -->
                 <div style="text-align: center; border-bottom: 3px solid #28a745; padding-bottom: 20px; margin-bottom: 25px;">
+                    <img src="https://api.deliverysobreruedas.com/assets/Delivery.jpg" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
                     <h1 style="color: #28a745; margin: 0; font-size: 24px;">✅ ¡Préstamo Aprobado!</h1>
                     <p style="color: #666; margin-top: 8px; font-size: 14px;">Folio: <strong>{$folio}</strong></p>
                 </div>
@@ -666,6 +667,8 @@ HTML;
         <body style="font-family: 'Segoe UI', Arial; background: #f0f2f5; margin:0; padding:20px;">
             <div style="max-width:600px; margin:0 auto; background:#fff; border-radius:12px; padding:30px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="text-align:center; border-bottom:3px solid #28a745; padding-bottom:20px; margin-bottom:25px;">
+                                        <img src="https://api.deliverysobreruedas.com/assets/Delivery.jpg" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
+
                     <h1 style="color:#28a745; margin:0;">🎉 Felicidades ¡Préstamo Liquidado!</h1>
                     <p style="color:#666; margin-top:8px;">Folio: <strong>{$folio}</strong></p>
                 </div>
@@ -706,6 +709,8 @@ HTML;
         <body style="font-family: 'Segoe UI', Arial; background: #f0f2f5; margin:0; padding:20px;">
             <div style="max-width:600px; margin:0 auto; background:#fff; border-radius:12px; padding:30px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="text-align:center; border-bottom:3px solid #dc3545; padding-bottom:20px; margin-bottom:25px;">
+                                        <img src="https://api.deliverysobreruedas.com/assets/Delivery.jpg" alt="Logo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 15px auto; border: 0;">
+
                     <h1 style="color:#dc3545; margin:0;">❌ Solicitud No Aprobada</h1>
                     <p style="color:#666; margin-top:8px;">Folio: <strong>{$folio}</strong></p>
                 </div>
