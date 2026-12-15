@@ -296,23 +296,34 @@ class prestamoController extends Controller
 
             $numero_pagos = $request->numero_pagos;
 
-            if (! in_array($numero_pagos, [1, 2])) {
-                return response()->json([
-                    'res'                => false,
-                    'msg'                => 'El número de pagos debe ser 1 o 2 quincenas',
-                    'valores_permitidos' => [1, 2],
-                ], 400);
-            }
+            // 🔑 Validar que montos ≤ $399 no excedan 6 quincenas
+if ($request->monto_solicitado <= 399 && $numero_pagos > 6) {
+    return response()->json([
+        'res'                => false,
+        'msg'                => 'Para montos menores a $400, el máximo es 6 quincenas',
+        'valores_permitidos' => [1, 2, 3, 4, 5, 6],
+        'monto_solicitado'   => $request->monto_solicitado,
+        'numero_pagos'       => $numero_pagos,
+    ], 400);
+}
 
-            // Valida que el monto no sea mayor a 400 si el número de pagos es 1
-            if ($numero_pagos == 1 && $request->monto_solicitado > 399) {
-                return response()->json([
-                    'res' => false,
-                    'msg' => 'El número de pagos debe ser de 2 quincenas para montos mayores a 400',
-                    'valores_permitidos' => [2]
-                ], 400);
-            }
 
+if (! in_array($numero_pagos, [1, 2, 3, 4, 5, 6, 7, 8])) {
+    return response()->json([
+        'res'                => false,
+        'msg'                => 'El número de pagos debe ser entre 1 y 8 quincenas',
+        'valores_permitidos' => [1, 2, 3, 4, 5, 6, 7, 8],
+    ], 400);
+}
+
+            // Valida que el monto no sea mayor a 199 si el número de pagos es 1
+if ($numero_pagos == 1 && $request->monto_solicitado > 199) {
+    return response()->json([
+        'res' => false,
+        'msg' => 'El número de pagos debe ser de 2 a 8 quincenas para montos mayores a 200',
+        'valores_permitidos' => [2, 3, 4, 5, 6, 7, 8]
+    ], 400);
+}
             $detalle = calcula_interes_detallado(
                 $request->monto_solicitado,
                 $numero_pagos

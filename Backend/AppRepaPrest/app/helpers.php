@@ -1107,16 +1107,18 @@ if (!function_exists('getPlazosDisponibles')) {
     {
         // Si no se pasa monto, devolver todos los plazos disponibles
         if ($monto === null) {
-            return [1, 2];
+            return [1, 2, 3, 4, 5, 6, 7, 8];
+
         }
 
         // Si el monto es menor o igual a 400, permitir 1 y 2 quincenas
-        if ($monto <= 399) {
-            return [1, 2];
-        }
-
-        // Si el monto es mayor a 400, solo permitir 2 quincenas
-        return [2];
+       if ($monto <= 199) {
+    return [1, 2, 3, 4, 5, 6];   // 1 quincena solo para montos ≤ $199
+}
+if ($monto <= 399) {
+    return [2, 3, 4, 5, 6];      // $200–$399: sin 1 quincena
+}
+return [2, 3, 4, 5, 6, 7, 8];
     }
 }
 
@@ -1135,7 +1137,7 @@ if (!function_exists('generarMontosSugeridos')) {
         $limite_disponible = (int) $limite_disponible;
 
         // Si el límite es menor a 100, retornar solo el límite
-        if ($limite_disponible < 20) {
+        if ($limite_disponible < 199) {
             $plazos = getPlazosDisponibles($limite_disponible);
             return [
                 [
@@ -1148,7 +1150,7 @@ if (!function_exists('generarMontosSugeridos')) {
         }
 
         // 1. MONTOS BASE (escalones fijos)
-        $escalones = [20, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 5000, 10000];
+        $escalones = [200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 5000, 10000];
 
         foreach ($escalones as $escalon) {
             if ($escalon <= $limite_disponible) {
