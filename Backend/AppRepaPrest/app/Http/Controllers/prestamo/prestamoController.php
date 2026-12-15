@@ -44,80 +44,80 @@ class prestamoController extends Controller
                 ->first();
 
             if ($prestamo_bloqueante) {
-    $mensajes = [
-        1 => 'El usuario ya tiene un préstamo pendiente de aprobación',
-        2 => 'El usuario ya tiene un préstamo aprobado pendiente de pago',
-        3 => 'El usuario ya tiene un préstamo activo en curso',
-    ];
+                $mensajes = [
+                    1 => 'El usuario ya tiene un préstamo pendiente de aprobación',
+                    2 => 'El usuario ya tiene un préstamo aprobado pendiente de pago',
+                    3 => 'El usuario ya tiene un préstamo activo en curso',
+                ];
 
-    $mensaje = $mensajes[$prestamo_bloqueante->estado_prestamo_id]
-        ?? 'El usuario ya tiene un préstamo en proceso';
+                $mensaje = $mensajes[$prestamo_bloqueante->estado_prestamo_id]
+                    ?? 'El usuario ya tiene un préstamo en proceso';
 
-    // 🔑 Calcular datos derivados
-    $monto_restante = $prestamo_bloqueante->monto_restante
-        ?? $prestamo_bloqueante->monto_total_pagar;
+                // 🔑 Calcular datos derivados
+                $monto_restante = $prestamo_bloqueante->monto_restante
+                    ?? $prestamo_bloqueante->monto_total_pagar;
 
-    $quincenas_restantes = $prestamo_bloqueante->numero_pagos
-        - ($prestamo_bloqueante->pagos_realizados ?? 0);
+                $quincenas_restantes = $prestamo_bloqueante->numero_pagos
+                    - ($prestamo_bloqueante->pagos_realizados ?? 0);
 
-    $progreso = $prestamo_bloqueante->numero_pagos > 0
-        ? (int) round(
-            (($prestamo_bloqueante->pagos_realizados ?? 0) /
-             $prestamo_bloqueante->numero_pagos) * 100
-        )
-        : 0;
+                $progreso = $prestamo_bloqueante->numero_pagos > 0
+                    ? (int) round(
+                        (($prestamo_bloqueante->pagos_realizados ?? 0) /
+                         $prestamo_bloqueante->numero_pagos) * 100
+                    )
+                    : 0;
 
-    // 🔑 Buscar pago pendiente
-    $pago_pendiente = Pago::where('prestamo_id', $prestamo_bloqueante->id)
-        ->where('status', 0)
-        ->orderBy('id', 'desc')
-        ->first();
+                // 🔑 Buscar pago pendiente
+                $pago_pendiente = Pago::where('prestamo_id', $prestamo_bloqueante->id)
+                    ->where('status', 0)
+                    ->orderBy('id', 'desc')
+                    ->first();
 
-    return response()->json([
-        'res'           => false,
-        'msg'           => $mensaje,
-        'estado_actual' => $prestamo_bloqueante->estado_prestamo_id,
-        'estado_texto'  => getEstadoTexto($prestamo_bloqueante->estado_prestamo_id),
-        'data'          => [
-            'prestamo' => [
-                'id'                 => $prestamo_bloqueante->id,
-                'folio'              => $prestamo_bloqueante->folio,
-                // 🔑 TODOS LOS CAMPOS NECESARIOS
-                'montoSolicitado'    => (int) $prestamo_bloqueante->monto_solicitado,
-                'montoTotal'         => (int) $prestamo_bloqueante->monto_total_pagar,
-                'montoPagado'        => (int) ($prestamo_bloqueante->monto_total_pagar - $monto_restante),
-                'montoRestante'      => (int) $monto_restante,
-                'cuotaQuincenal'     => (int) $prestamo_bloqueante->pago_quincenal,
-                'quincenas'          => (int) $prestamo_bloqueante->numero_pagos,
-                'quincenasRestantes' => (int) $quincenas_restantes,
-                'pagosRealizados'    => (int) ($prestamo_bloqueante->pagos_realizados ?? 0),
-                'estado'             => $prestamo_bloqueante->estado_prestamo_id,
-                'progreso'           => $progreso,
-                'fechaSolicitud'     => $prestamo_bloqueante->fecha_solicitud instanceof \Carbon\Carbon
-                    ? $prestamo_bloqueante->fecha_solicitud->format('d \d\e F, Y')
-                    : $prestamo_bloqueante->fecha_solicitud,
-                'fechaProximoPago'   => $prestamo_bloqueante->fecha_primer_pago instanceof \Carbon\Carbon
-                    ? $prestamo_bloqueante->fecha_primer_pago->format('d \d\e F, Y')
-                    : ($prestamo_bloqueante->fecha_primer_pago ?? 'Por definir'),
-                'fechaAprobacion'    => $prestamo_bloqueante->fecha_aprobacion instanceof \Carbon\Carbon
-                    ? $prestamo_bloqueante->fecha_aprobacion->format('d \d\e F, Y')
-                    : $prestamo_bloqueante->fecha_aprobacion,
-            ],
-            'pago_pendiente' => $pago_pendiente ? [
-                'id'            => $pago_pendiente->id,
-                'monto'         => (int) $pago_pendiente->monto_pagado,
-                'fecha_pago'    => $pago_pendiente->fecha_pago instanceof \Carbon\Carbon
-                    ? $pago_pendiente->fecha_pago->format('d \d\e F, Y')
-                    : $pago_pendiente->fecha_pago,
-                'referencia'    => $pago_pendiente->referencia,
-                'preference_id' => $pago_pendiente->preference_id,
-                'init_point'    => $pago_pendiente->preference_id
-                    ? 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=' . $pago_pendiente->preference_id
-                    : null,
-            ] : null,
-        ],
-    ], 400);
-}
+                return response()->json([
+                    'res'           => false,
+                    'msg'           => $mensaje,
+                    'estado_actual' => $prestamo_bloqueante->estado_prestamo_id,
+                    'estado_texto'  => getEstadoTexto($prestamo_bloqueante->estado_prestamo_id),
+                    'data'          => [
+                        'prestamo' => [
+                            'id'                 => $prestamo_bloqueante->id,
+                            'folio'              => $prestamo_bloqueante->folio,
+                            'montoSolicitado'    => (int) $prestamo_bloqueante->monto_solicitado,
+                            'montoTotal'         => (int) $prestamo_bloqueante->monto_total_pagar,
+                            'montoPagado'        => (int) ($prestamo_bloqueante->monto_total_pagar - $monto_restante),
+                            'montoRestante'      => (int) $monto_restante,
+                            'cuotaQuincenal'     => (int) $prestamo_bloqueante->pago_quincenal,
+                            'quincenas'          => (int) $prestamo_bloqueante->numero_pagos,
+                            'quincenasRestantes' => (int) $quincenas_restantes,
+                            'pagosRealizados'    => (int) ($prestamo_bloqueante->pagos_realizados ?? 0),
+                            'estado'             => $prestamo_bloqueante->estado_prestamo_id,
+                            'progreso'           => $progreso,
+                            'fechaSolicitud'     => $prestamo_bloqueante->fecha_solicitud instanceof \Carbon\Carbon
+                                ? $prestamo_bloqueante->fecha_solicitud->format('d \d\e F, Y')
+                                : $prestamo_bloqueante->fecha_solicitud,
+                            'fechaProximoPago'   => $prestamo_bloqueante->fecha_primer_pago instanceof \Carbon\Carbon
+                                ? $prestamo_bloqueante->fecha_primer_pago->format('d \d\e F, Y')
+                                : ($prestamo_bloqueante->fecha_primer_pago ?? 'Por definir'),
+                            'fechaAprobacion'    => $prestamo_bloqueante->fecha_aprobacion instanceof \Carbon\Carbon
+                                ? $prestamo_bloqueante->fecha_aprobacion->format('d \d\e F, Y')
+                                : $prestamo_bloqueante->fecha_aprobacion,
+                        ],
+                        'pago_pendiente' => $pago_pendiente ? [
+                            'id'            => $pago_pendiente->id,
+                            'monto'         => (int) $pago_pendiente->monto_pagado,
+                            'fecha_pago'    => $pago_pendiente->fecha_pago instanceof \Carbon\Carbon
+                                ? $pago_pendiente->fecha_pago->format('d \d\e F, Y')
+                                : $pago_pendiente->fecha_pago,
+                            'referencia'    => $pago_pendiente->referencia,
+                            'preference_id' => $pago_pendiente->preference_id,
+                            'init_point'    => $pago_pendiente->preference_id
+                                ? 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=' . $pago_pendiente->preference_id
+                                : null,
+                        ] : null,
+                    ],
+                ], 400);
+            }
+
             // ============================================
             // 2. BUSCAR LÍNEA DE CRÉDITO ACTIVA
             // ============================================
@@ -137,7 +137,6 @@ class prestamoController extends Controller
                     'estatus_id'        => 1,
                 ]);
 
-                // 🔑 Generar montos y plazos sugeridos
                 $montos_sugeridos   = generarMontosSugeridos($nuevo_limite);
                 $plazos_disponibles = getPlazosDisponibles($nuevo_limite);
 
@@ -238,10 +237,11 @@ class prestamoController extends Controller
         }
     }
 
+
     /**
      * FUNCIÓN PARA GENERAR OPCIONES DE PRÉSTAMO Y CREAR SOLICITUD
      */
-    public function generar_solicitud(opcionesRequest $request)
+     public function generar_solicitud(opcionesRequest $request)
     {
         try {
             $user_token = $request->user();
@@ -252,6 +252,10 @@ class prestamoController extends Controller
                     'msg' => 'Usuario no autenticado',
                 ], 401);
             }
+
+            // ============================================
+            // VALIDACIONES PREVIAS (fuera de la transacción)
+            // ============================================
 
             // 🔑 Solo estados 1 y 2 bloquean la creación de una nueva solicitud
             $prestamo_existente = Prestamo::where('usuario_id', $user_token->id)
@@ -297,33 +301,33 @@ class prestamoController extends Controller
             $numero_pagos = $request->numero_pagos;
 
             // 🔑 Validar que montos ≤ $399 no excedan 6 quincenas
-if ($request->monto_solicitado <= 399 && $numero_pagos > 6) {
-    return response()->json([
-        'res'                => false,
-        'msg'                => 'Para montos menores a $400, el máximo es 6 quincenas',
-        'valores_permitidos' => [1, 2, 3, 4, 5, 6],
-        'monto_solicitado'   => $request->monto_solicitado,
-        'numero_pagos'       => $numero_pagos,
-    ], 400);
-}
+            if ($request->monto_solicitado <= 399 && $numero_pagos > 6) {
+                return response()->json([
+                    'res'                => false,
+                    'msg'                => 'Para montos menores a $400, el máximo es 6 quincenas',
+                    'valores_permitidos' => [1, 2, 3, 4, 5, 6],
+                    'monto_solicitado'   => $request->monto_solicitado,
+                    'numero_pagos'       => $numero_pagos,
+                ], 400);
+            }
 
+            if (! in_array($numero_pagos, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])) {
+                return response()->json([
+                    'res'                => false,
+                    'msg'                => 'El número de pagos debe ser entre 1 y 8 quincenas',
+                    'valores_permitidos' => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                ], 400);
+            }
 
-if (! in_array($numero_pagos, [1, 2, 3, 4, 5, 6, 7, 8, 9 ,10])) {
-    return response()->json([
-        'res'                => false,
-        'msg'                => 'El número de pagos debe ser entre 1 y 8 quincenas',
-        'valores_permitidos' => [1, 2, 3, 4, 5, 6, 7, 8 , 9 , 10],
-    ], 400);
-}
+            // Valida que el monto no sea mayor a 200 si el número de pagos es 1
+            if ($numero_pagos == 1 && $request->monto_solicitado > 200) {
+                return response()->json([
+                    'res' => false,
+                    'msg' => 'El número de pagos debe ser de 2 a 8 quincenas para montos mayores a 200',
+                    'valores_permitidos' => [2, 3, 4, 5, 6, 7, 8],
+                ], 400);
+            }
 
-            // Valida que el monto no sea mayor a 199 si el número de pagos es 1
-if ($numero_pagos == 1 && $request->monto_solicitado > 200) {
-    return response()->json([
-        'res' => false,
-        'msg' => 'El número de pagos debe ser de 2 a 8 quincenas para montos mayores a 200',
-        'valores_permitidos' => [2, 3, 4, 5, 6, 7, 8]
-    ], 400);
-}
             $detalle = calcula_interes_detallado(
                 $request->monto_solicitado,
                 $numero_pagos
@@ -351,52 +355,100 @@ if ($numero_pagos == 1 && $request->monto_solicitado > 200) {
                 ], 200);
             }
 
-            $folio       = generarFolio();
-            $monto_total = $request->monto_solicitado + calcula_interes($request->monto_solicitado, $numero_pagos);
+            // ============================================
+            // TRANSACCIÓN CON LOCK PARA EVITAR RACE CONDITION
+            // ============================================
+            $prestamoCreado = null;
 
-            $prestamo                      = new Prestamo();
-            $prestamo->folio               = $folio;
-            $prestamo->usuario_id          = $user_token->id;
-            $prestamo->linea_credito_id    = $linea_credito->id;
-            $prestamo->monto_solicitado    = $request->monto_solicitado;
-            $prestamo->monto_total_pagar   = $monto_total;
-            $prestamo->monto_restante      = $monto_total;
-            $prestamo->numero_pagos        = $numero_pagos;
-            $prestamo->pagos_realizados    = 0;
-            $prestamo->pago_quincenal      = $detalle['pago_quincenal'];
-            $prestamo->periodicidad        = 'quincenal';
-            $prestamo->fecha_solicitud     = now();
-            $prestamo->estado_prestamo_id  = 1;
-            $prestamo->incremento_aplicado = 0;
-            $prestamo->save();
-             event(new \App\Events\PrestamoSolicitado($prestamo));
+            $response = DB::transaction(function () use ($request, $user_token, $linea_credito, $detalle, $numero_pagos, &$prestamoCreado) {
+                // Bloquear fila de línea de crédito para serializar solicitudes del mismo usuario
+                $lineaCreditoLocked = LineaCredito::where('id', $linea_credito->id)
+                    ->lockForUpdate()
+                    ->first();
 
-            $linea_credito->estatus_id = 2;
-            $linea_credito->save();
+                if (! $lineaCreditoLocked || $lineaCreditoLocked->estatus_id !== 1) {
+                    return response()->json([
+                        'res' => false,
+                        'msg' => 'La línea de crédito ya no está disponible',
+                    ], 400);
+                }
 
-            try {
-                $brevoService = new \App\Services\BrevoService();
-                $brevoService->sendLoanRequestEmail($prestamo, $user_token, $detalle);
-            } catch (\Exception $e) {
-                \Log::error('Error al enviar correo con Brevo: ' . $e->getMessage());
+                // Re-verificar préstamo existente DENTRO de la transacción
+                $prestamo_existente = Prestamo::where('usuario_id', $user_token->id)
+                    ->whereIn('estado_prestamo_id', [1, 2])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($prestamo_existente) {
+                    return response()->json([
+                        'res'           => false,
+                        'msg'           => $prestamo_existente->estado_prestamo_id == 1
+                            ? 'El usuario ya tiene un préstamo pendiente de aprobación'
+                            : 'El usuario ya tiene un préstamo aprobado pendiente de pago',
+                        'estado_actual' => $prestamo_existente->estado_prestamo_id,
+                        'estado_texto'  => getEstadoTexto($prestamo_existente->estado_prestamo_id),
+                        'folio'         => $prestamo_existente->folio,
+                    ], 400);
+                }
+
+                $folio       = generarFolio();
+                $monto_total = $request->monto_solicitado + calcula_interes($request->monto_solicitado, $numero_pagos);
+
+                $prestamo                      = new Prestamo();
+                $prestamo->folio               = $folio;
+                $prestamo->usuario_id          = $user_token->id;
+                $prestamo->linea_credito_id    = $lineaCreditoLocked->id;
+                $prestamo->monto_solicitado    = $request->monto_solicitado;
+                $prestamo->monto_total_pagar   = $monto_total;
+                $prestamo->monto_restante      = $monto_total;
+                $prestamo->numero_pagos        = $numero_pagos;
+                $prestamo->pagos_realizados    = 0;
+                $prestamo->pago_quincenal      = $detalle['pago_quincenal'];
+                $prestamo->periodicidad        = 'quincenal';
+                $prestamo->fecha_solicitud     = now();
+                $prestamo->estado_prestamo_id  = 1;
+                $prestamo->incremento_aplicado = 0;
+                $prestamo->save();
+
+                $lineaCreditoLocked->estatus_id = 2;
+                $lineaCreditoLocked->save();
+
+                // Guardar referencia para disparar eventos después del commit
+                $prestamoCreado = $prestamo;
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Solicitud de préstamo generada exitosamente',
+                    'data'    => [
+                        'prestamo'       => [
+                            'id'                => $prestamo->id,
+                            'folio'             => $folio,
+                            'monto_solicitado'  => (int) $request->monto_solicitado,
+                            'monto_total_pagar' => (int) $monto_total,
+                            'numero_pagos'      => $numero_pagos,
+                            'pago_quincenal'    => (int) $detalle['pago_quincenal'],
+                            'estado'            => getEstadoTexto(1),
+                        ],
+                        'desglose_pagos' => $detalle['desglose_quincenal'],
+                    ],
+                ], 200);
+            });
+
+            // ============================================
+            // EVENTOS Y CORREOS DESPUÉS DEL COMMIT
+            // ============================================
+            if ($prestamoCreado) {
+                try {
+                    event(new \App\Events\PrestamoSolicitado($prestamoCreado));
+
+                    $brevoService = new \App\Services\BrevoService();
+                    $brevoService->sendLoanRequestEmail($prestamoCreado, $user_token, $detalle);
+                } catch (\Exception $e) {
+                    \Log::error('Error post-commit: ' . $e->getMessage());
+                }
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Solicitud de préstamo generada exitosamente',
-                'data'    => [
-                    'prestamo'       => [
-                        'id'                => $prestamo->id,
-                        'folio'             => $folio,
-                        'monto_solicitado'  => (int) $request->monto_solicitado,
-                        'monto_total_pagar' => (int) $monto_total,
-                        'numero_pagos'      => $numero_pagos,
-                        'pago_quincenal'    => (int) $detalle['pago_quincenal'],
-                        'estado'            => getEstadoTexto(1),
-                    ],
-                    'desglose_pagos' => $detalle['desglose_quincenal'],
-                ],
-            ], 200);
+            return $response;
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,

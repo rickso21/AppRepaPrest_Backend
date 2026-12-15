@@ -40,6 +40,24 @@ class pagoController extends Controller
                 'metodo_pago'        => 'nullable|string|max:50',
             ]);
 
+            $cliente = User::find($request->usuario_id);
+
+            if (! $cliente) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cliente no encontrado',
+                ], 404);
+            }
+
+
+            \Log::info('[registrarPago] Datos del comprador', [
+                'usuario_id' => $request->usuario_id,
+                'cliente'    => $cliente->full_name,
+                'email'      => $cliente->email,
+            ]);
+
+
+
             $prestamo = Prestamo::where('usuario_id', $request->usuario_id)
                 ->whereIn('estado_prestamo_id', [2, 3])
                 ->orderBy('id', 'desc')
@@ -168,8 +186,8 @@ class pagoController extends Controller
                         ],
                     ],
                     'payer' => [
-                        'name'  => $user_token->name ?? 'Cliente',
-                        'email' => $user_token->email ?? 'cliente@email.com',
+                        'name'  => $cliente->full_name ?: 'Cliente',
+                        'email' => $cliente->email ?? 'cliente@email.com',
                     ],
                     'back_urls' => [
                         'success' => $frontendUrl,
@@ -180,6 +198,11 @@ class pagoController extends Controller
                     'external_reference' => (string) $pagoPendiente->id,
                     'auto_return'        => 'approved',
                 ];
+
+                \Log::info('[registrarPago] Payer enviado a MP', [
+                    'pago_id' => $pagoPendiente->id, // o $pago->id en la rama 2
+                    'payer'   => $preferenceData['payer'],
+                ]);
 
                 $ch = curl_init();
                 curl_setopt($ch, CURLOPT_URL, 'https://api.mercadopago.com/checkout/preferences');
@@ -334,8 +357,8 @@ class pagoController extends Controller
                     ],
                 ],
                 'payer' => [
-                    'name'  => $user_token->name ?? 'Cliente',
-                    'email' => $user_token->email ?? 'cliente@email.com',
+                    'name'  => $cliente->full_name ?: 'Cliente',
+                    'email' => $cliente->email ?? 'cliente@email.com',
                 ],
                 'back_urls' => [
                     'success' => $frontendUrl,
@@ -347,6 +370,10 @@ class pagoController extends Controller
                 'auto_return'        => 'approved',
             ];
 
+            \Log::info('[registrarPago] Payer enviado a MP', [
+                'pago_id' => $pago->id,
+                'payer'   => $preferenceData['payer'],
+            ]);
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_URL, 'https://api.mercadopago.com/checkout/preferences');
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
