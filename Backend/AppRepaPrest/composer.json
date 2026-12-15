@@ -83,10 +83,12 @@
         ]
     },
     "extra": {
-        "laravel": {
-            "dont-discover": []
-        }
-    },
+    "laravel": {
+        "providers": [
+            "Laravel\\Sanctum\\SanctumServiceProvider"
+        ]
+    }
+},
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
