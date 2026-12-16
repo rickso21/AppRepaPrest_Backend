@@ -4,16 +4,47 @@
 
 //ROLES
 
-if (!function_exists('user_rol_user'))        { function user_rol_user()        { return 1; } }
-if (!function_exists('user_rol_admin'))       { function user_rol_admin()       { return 2; } }
-if (!function_exists('user_rol_super_admin')) { function user_rol_super_admin() { return 3; } }
-if (!function_exists('user_rol_comercio'))    { function user_rol_comercio()    { return 4; } }
+if (!function_exists('user_rol_user')) {
+    function user_rol_user()
+    {
+        return 1;
+    }
+}
+if (!function_exists('user_rol_admin')) {
+    function user_rol_admin()
+    {
+        return 2;
+    }
+}
+if (!function_exists('user_rol_super_admin')) {
+    function user_rol_super_admin()
+    {
+        return 3;
+    }
+}
+if (!function_exists('user_rol_comercio')) {
+    function user_rol_comercio()
+    {
+        return 4;
+    }
+}
 
-if (!function_exists('user_status_activo'))   { function user_status_activo()   { return 1; } }
-if (!function_exists('user_status_inactivo')) { function user_status_inactivo() { return 2; } }
+if (!function_exists('user_status_activo')) {
+    function user_status_activo()
+    {
+        return 1;
+    }
+}
+if (!function_exists('user_status_inactivo')) {
+    function user_status_inactivo()
+    {
+        return 2;
+    }
+}
 
 if (!function_exists('user_token_expiration_minutes')) {
-    function user_token_expiration_minutes() {
+    function user_token_expiration_minutes()
+    {
         return (int) (config('sanctum.expiration') ?? 60 * 24);
     }
 }
@@ -46,8 +77,8 @@ if (!function_exists('user_nombre_completo')) {
     {
         return trim(
             ($user->nombre ?? '') . ' ' .
-            ($user->apellido_p ?? '') . ' ' .
-            ($user->apellido_m ?? '')
+                ($user->apellido_p ?? '') . ' ' .
+                ($user->apellido_m ?? '')
         );
     }
 }
@@ -60,7 +91,7 @@ if (!function_exists('user_formatear_basico')) {
             'nombre'          => $user->nombre,
             'nombre_completo' => user_nombre_completo($user),
             'avatar_url'      => $user->avatar_url,
-             'avatar_circular_url' => $user->avatar_circular_url,
+            'avatar_circular_url' => $user->avatar_circular_url,
             'portada_url'     => $user->portada_url,
         ];
     }
@@ -82,7 +113,7 @@ if (!function_exists('user_formatear_completo')) {
             'status_id'       => $user->status_id,
             'grupo_id'        => $user->grupo_id,
             'avatar_url'      => $user->avatar_url,
-             'avatar_circular_url' => $user->avatar_circular_url,
+            'avatar_circular_url' => $user->avatar_circular_url,
             'portada_url'     => $user->portada_url,
             'created_at'      => $user->created_at,
         ];
@@ -1132,18 +1163,17 @@ if (!function_exists('getPlazosDisponibles')) {
     {
         // Si no se pasa monto, devolver todos los plazos disponibles
         if ($monto === null) {
-            return [1, 2, 3, 4, 5, 6, 7, 8, 9 , 10];
-
+            return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
         }
 
         // Si el monto es menor o igual a 400, permitir 1 y 2 quincenas
-       if ($monto <= 200) {
-    return [1, 2, 3, 4, 5, 6];   // 1 quincena solo para montos ≤ $199
-}
-if ($monto <= 399) {
-    return [2, 3, 4, 5, 6];      // $200–$399: sin 1 quincena
-}
-return [2, 3, 4, 5, 6, 7, 8 ,9 , 10];
+        if ($monto <= 200) {
+            return [1, 2, 3, 4, 5, 6];   // 1 quincena solo para montos ≤ $199
+        }
+        if ($monto <= 399) {
+            return [2, 3, 4, 5, 6];      // $200–$399: sin 1 quincena
+        }
+        return [2, 3, 4, 5, 6, 7, 8, 9, 10];
     }
 }
 
@@ -1561,7 +1591,33 @@ if (!function_exists('mensajeWhatsAppPorEstado')) {
 
         switch ((int) $estadoId) {
             case 1:
-                return $saludo . 'te contactamos para dar seguimiento a tu solicitud de préstamo.';
+                return $saludo . '¡Bienvenido a Delivery Sobre Ruedas y muchas gracias por confiar en nosotros para tu primer préstamo! 🎉 Sabemos lo importante que es para tu ruta y tu economía, y estamos aquí para acompañarte en cada paso.
+
+Antes de comenzar con la verificación de tu cuenta, queremos explicarte cómo funciona el proceso, para que todo sea claro y transparente:
+
+1. Verificación de tu cuenta
+Para aprobar tu préstamo necesitamos confirmar tu identidad y algunos datos básicos. Te solicitaremos los siguientes documentos:
+   • Identificación oficial (INE, pasaporte o cédula)
+   • Comprobante de domicilio (no mayor a 3 meses)
+   • Número de teléfono y correo electrónico activos
+Todo se usa únicamente para validar tu solicitud.
+
+2. Revisión y aprobación
+Una vez recibidos tus documentos, nuestro equipo revisará tu solicitud. Te informaremos el resultado y las condiciones del préstamo (monto, plazos y costos) antes de que aceptes cualquier compromiso.
+
+3. Préstamo sin buró
+Como sabes, trabajamos con préstamos sin buró de crédito. Aun así, es importante que sepas que el préstamo implica un compromiso de pago; te explicaremos claramente las fechas y condiciones para que no tengas sorpresas.
+
+4. Tus datos y tu privacidad
+Tu información personal y de ubicación no se vende a terceros. Solo se comparte con proveedores de servicio que nos ayudan a operar la app (mapas, servidores, pagos) y bajo obligación contractual de proteger tus datos. Puedes consultar todos los detalles en nuestros Términos y Condiciones y Política de Privacidad en https://deliverysobreruedas.com/
+
+5. Tu cuenta, tu control
+Recuerda que puedes solicitar la eliminación de tu cuenta y de tus datos en cualquier momento, desde la configuración de tu perfil o escribiendo a soporte@deliverysobreruedas.com
+
+¿Listo para continuar? ✅ En breve te compartiremos la lista de documentos para la verificación. Si tienes cualquier duda antes de empezar, respóndenos por aquí y con gusto te ayudamos.
+
+¡Gracias de nuevo por ser parte de la comunidad Delivery Sobre Ruedas! 🚴‍♂️💪
+';
 
             case 2:
                 switch ($alerta) {
@@ -1585,7 +1641,7 @@ if (!function_exists('mensajeWhatsAppPorEstado')) {
                 return $saludo . 'te contactamos respecto a tu solicitud de préstamo.';
 
             default:
-                return $saludo . 'te contactamos de Financiera.';
+                return $saludo . 'te contactamos de Delivery Sobre Ruedas.';
         }
     }
 }
@@ -1781,8 +1837,8 @@ if (!function_exists('post_nombre_completo')) {
     {
         return trim(
             ($user->nombre ?? '') . ' ' .
-            ($user->apellido_p ?? '') . ' ' .
-            ($user->apellido_m ?? '')
+                ($user->apellido_p ?? '') . ' ' .
+                ($user->apellido_m ?? '')
         );
     }
 }
@@ -2154,8 +2210,8 @@ if (!function_exists('comment_build_full_name')) {
     {
         return trim(
             ($user->nombre ?? '') . ' ' .
-            ($user->apellido_p ?? '') . ' ' .
-            ($user->apellido_m ?? '')
+                ($user->apellido_p ?? '') . ' ' .
+                ($user->apellido_m ?? '')
         );
     }
 }
@@ -2299,8 +2355,18 @@ if (!function_exists('user_eliminar_avatar_circular')) {
     }
 }
 
-    if (!function_exists('user_status_activo'))   { function user_status_activo()   { return 1; } }
-if (!function_exists('user_status_inactivo')) { function user_status_inactivo() { return 2; } }
+if (!function_exists('user_status_activo')) {
+    function user_status_activo()
+    {
+        return 1;
+    }
+}
+if (!function_exists('user_status_inactivo')) {
+    function user_status_inactivo()
+    {
+        return 2;
+    }
+}
 
 // ---------- REPARTIDORES (mapa) ----------
 
@@ -2334,7 +2400,7 @@ if (!function_exists('repartidor_desconectar_inactivos')) {
         $query = \App\Models\EstadoRepartidor::where('estado', 'conectado')
             ->where(function ($q) use ($limite) {
                 $q->whereNull('ultima_actualizacion')
-                  ->orWhere('ultima_actualizacion', '<', $limite);
+                    ->orWhere('ultima_actualizacion', '<', $limite);
             });
 
         if ($grupoId !== null) {
@@ -2691,8 +2757,8 @@ if (!function_exists('roulette_payload_status')) {
             'next_spin_at' => $canSpin ? null : roulette_next_spin_at(),
             'last_prize'   => $lastSpin ? [
                 'label'        => $lastSpin->prize_type === 'recharge'
-                                    ? '$' . number_format((float)$lastSpin->reward_value, 0)
-                                    : 'Sin premio',
+                    ? '$' . number_format((float)$lastSpin->reward_value, 0)
+                    : 'Sin premio',
                 'prize_type'   => $lastSpin->prize_type,
                 'reward_value' => (float) $lastSpin->reward_value,
                 'spin_at'      => $lastSpin->spin_at?->toIso8601String(),
@@ -2734,4 +2800,3 @@ if (!function_exists('roulette_hay_premios_disponibles')) {
         return roulette_premios_restantes_semana($weekKey) > 0;
     }
 }
-
