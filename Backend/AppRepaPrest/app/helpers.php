@@ -1591,34 +1591,23 @@ if (!function_exists('mensajeWhatsAppPorEstado')) {
 
         switch ((int) $estadoId) {
             case 1:
-                return $saludo . '¡Bienvenido a Delivery Sobre Ruedas y muchas gracias por confiar en nosotros para tu primer préstamo! 🎉 Sabemos lo importante que es para tu ruta y tu economía, y estamos aquí para acompañarte en cada paso.
+    return $saludo . '¡Bienvenido a Delivery Sobre Ruedas! 🎉 Gracias por confiar en nosotros para tu primer préstamo. 🚴‍♂️
 
-Antes de comenzar con la verificación de tu cuenta, queremos explicarte cómo funciona el proceso, para que todo sea claro y transparente:
-
-1. Verificación de tu cuenta
-Para aprobar tu préstamo necesitamos confirmar tu identidad y algunos datos básicos. Te solicitaremos los siguientes documentos:
+Para aprobarlo, necesitamos verificar tu cuenta. Solo te pediremos:
    • Identificación oficial (INE, pasaporte o cédula)
    • Comprobante de domicilio (no mayor a 3 meses)
-   • Número de teléfono y correo electrónico activos
-Todo se usa únicamente para validar tu solicitud.
+   • Teléfono y correo activos
 
-2. Revisión y aprobación
-Una vez recibidos tus documentos, nuestro equipo revisará tu solicitud. Te informaremos el resultado y las condiciones del préstamo (monto, plazos y costos) antes de que aceptes cualquier compromiso.
+📌 Así funciona:
+1️⃣ Recibimos tus documentos.
+2️⃣ Revisamos tu solicitud.
+3️⃣ Te informamos monto, plazos y costos antes de que aceptes.
+4️⃣ Si aceptas, recibes tu préstamo. 💰
 
-3. Préstamo sin buró
-Como sabes, trabajamos con préstamos sin buró de crédito. Aun así, es importante que sepas que el préstamo implica un compromiso de pago; te explicaremos claramente las fechas y condiciones para que no tengas sorpresas.
+🔒 Tu información no se vende a terceros. Puedes revisar nuestros Términos y Privacidad en https://deliverysobreruedas.com/
+🗑️ Puedes eliminar tu cuenta cuando quieras escribiendo a soporte@deliverysobreruedas.com
 
-4. Tus datos y tu privacidad
-Tu información personal y de ubicación no se vende a terceros. Solo se comparte con proveedores de servicio que nos ayudan a operar la app (mapas, servidores, pagos) y bajo obligación contractual de proteger tus datos. Puedes consultar todos los detalles en nuestros Términos y Condiciones y Política de Privacidad en https://deliverysobreruedas.com/
-
-5. Tu cuenta, tu control
-Recuerda que puedes solicitar la eliminación de tu cuenta y de tus datos en cualquier momento, desde la configuración de tu perfil o escribiendo a soporte@deliverysobreruedas.com
-
-✅ En breve te compartiremos la lista de documentos para la verificación. Si tienes cualquier duda antes de empezar, respóndenos por aquí y con gusto te ayudamos.
-
-¡Gracias de nuevo por ser parte de la comunidad Delivery Sobre Ruedas! 🚴‍♂️💪
-
-¿Listo para continuar o tienes alguna duda?
+¿Listo para continuar? ✅ Responde "Sí" y te compartimos los siguientes pasos. Si tienes dudas, escríbenos por aquí. 🙌
 ';
 
             case 2:
