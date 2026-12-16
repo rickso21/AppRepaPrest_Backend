@@ -1614,9 +1614,11 @@ Tu información personal y de ubicación no se vende a terceros. Solo se compart
 5. Tu cuenta, tu control
 Recuerda que puedes solicitar la eliminación de tu cuenta y de tus datos en cualquier momento, desde la configuración de tu perfil o escribiendo a soporte@deliverysobreruedas.com
 
-¿Listo para continuar? ✅ En breve te compartiremos la lista de documentos para la verificación. Si tienes cualquier duda antes de empezar, respóndenos por aquí y con gusto te ayudamos.
+✅ En breve te compartiremos la lista de documentos para la verificación. Si tienes cualquier duda antes de empezar, respóndenos por aquí y con gusto te ayudamos.
 
 ¡Gracias de nuevo por ser parte de la comunidad Delivery Sobre Ruedas! 🚴‍♂️💪
+
+¿Listo para continuar o tienes alguna duda?
 ';
 
             case 2:
